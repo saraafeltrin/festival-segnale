@@ -1,14 +1,14 @@
 /* Segnale: stile condiviso per tutte le pagine. */
 
 :root {
-  --colore-primario: #4ab5d5;
-  --colore-primario-scuro: #075a73;
-  --colore-sfondo: #f0e4c2;
-  --colore-testo: #172a33;
-  --colore-secondario: #3d5963;
-  --colore-bordo: #b7d1da;
+  --colore-primario: #234c78;
+  --colore-primario-scuro: #193a5d;
+  --colore-sfondo: #f5f2e9;
+  --colore-testo: #202923;
+  --colore-secondario: #4b5b58;
+  --colore-bordo: rgba(35, 76, 120, 0.24);
   --font-testo: "Satoshi", Arial, Helvetica, sans-serif;
-  --font-titoli: "Satoshi", Arial, Helvetica, sans-serif;
+  --font-titoli: "Lora", Georgia, serif;
 }
 
 * {
@@ -29,7 +29,7 @@ body {
 }
 
 a {
-  color: var(--colore-primario-scuro);
+  color: var(--colore-primario);
 }
 
 a:hover {
@@ -53,7 +53,7 @@ a:focus-visible {
   top: 0;
   z-index: 100;
   padding: 0.75rem 0;
-  border-bottom: 4px solid var(--colore-primario);
+  border-bottom: 2px solid var(--colore-primario);
   background: var(--colore-sfondo);
 }
 
@@ -139,7 +139,8 @@ h3 {
   display: inline-block;
   margin-top: 1rem;
   padding: 0.75rem 1.25rem;
-  border-radius: 0.5rem;
+  border: 2px solid var(--colore-primario);
+  border-radius: 0.35rem;
   background: var(--colore-primario);
   color: #ffffff;
   font-weight: 700;
@@ -147,12 +148,13 @@ h3 {
 }
 
 .button-link:hover {
+  border-color: var(--colore-primario-scuro);
   background: var(--colore-primario-scuro);
   text-decoration: none;
 }
 
 .content-section {
-  margin: 2rem 0 3rem;
+  margin: 3rem 0 4rem;
 }
 
 .festival-image {
@@ -161,7 +163,7 @@ h3 {
   max-width: 54rem;
   height: auto;
   margin-top: 1.5rem;
-  border-radius: 0.75rem;
+  border-radius: 0.35rem;
 }
 
 .venues {
@@ -182,8 +184,8 @@ h3 {
 .event-card {
   overflow: hidden;
   border: 1px solid var(--colore-bordo);
-  border-radius: 0.75rem;
-  background: #ffffff;
+  border-radius: 0.35rem;
+  background: rgba(255, 255, 255, 0.58);
 }
 
 .event-card img {
@@ -202,6 +204,110 @@ h3 {
   font-size: 0.875rem;
 }
 
+/* Sezione notizie: palette e spaziature della moodboard. */
+#notizie {
+  margin: 4rem 0;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border-top: 2px solid var(--colore-primario);
+  background: var(--colore-sfondo);
+}
+
+#notizie h2 {
+  margin: 0 0 0.75rem;
+  color: var(--colore-testo);
+  font-family: var(--font-titoli);
+  font-size: clamp(2rem, 4vw, 2.6rem);
+}
+
+#notizie .eyebrow {
+  margin-bottom: 0.5rem;
+}
+
+#notizie > p.reading-text {
+  margin-top: 2rem;
+  color: var(--colore-secondario);
+  font-size: 0.9rem;
+}
+
+#stato-notizie {
+  max-width: 65ch;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--colore-primario);
+  background: rgba(35, 76, 120, 0.07);
+}
+
+#stato-notizie.errore {
+  border-left-color: #a4442d;
+}
+
+#lista-notizie {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 1.25rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#lista-notizie li {
+  display: flex;
+  flex-direction: column;
+  min-height: 175px;
+  padding: 1.4rem;
+  border: 1px solid var(--colore-bordo);
+  border-radius: 0.35rem;
+  background: rgba(255, 255, 255, 0.62);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+#lista-notizie li:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.6rem 1.5rem rgba(32, 41, 35, 0.09);
+}
+
+#lista-notizie time {
+  margin-bottom: 0.75rem;
+  color: var(--colore-primario);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+#lista-notizie h3 {
+  margin: 0 0 1rem;
+  font-family: var(--font-titoli);
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+
+#lista-notizie h3 a {
+  color: var(--colore-primario);
+  text-decoration: none;
+  text-underline-offset: 0.25rem;
+}
+
+#lista-notizie h3 a:hover,
+#lista-notizie h3 a:focus-visible {
+  text-decoration: underline;
+}
+
+#lista-notizie .fonte-notizia {
+  margin: auto 0 0;
+  color: var(--colore-secondario);
+  font-size: 0.875rem;
+}
+
+#lista-notizie .fonte-notizia a {
+  color: var(--colore-primario);
+  font-weight: 700;
+}
+
+#lista-notizie a:focus-visible {
+  outline: 3px solid var(--colore-primario);
+  outline-offset: 3px;
+}
+
 /* Galleria fotografica delle sedi in info.html. */
 .luoghi-swiper {
   position: relative;
@@ -209,7 +315,7 @@ h3 {
   width: 100%;
   max-width: 54rem;
   overflow: hidden;
-  border-radius: 0.75rem;
+  border-radius: 0.35rem;
 }
 
 .luoghi-swiper .swiper-slide {
@@ -314,20 +420,20 @@ h3 {
   outline-offset: 3px;
 }
 
-/* Card meteo ispirata alle onde della moodboard. */
+/* Card meteo ispirata alle forme della moodboard. */
 .meteo-card {
   position: relative;
   isolation: isolate;
   max-width: 54rem;
   overflow: hidden;
   border: 1px solid var(--colore-bordo);
-  border-radius: 1.25rem;
+  border-radius: 0.75rem;
   background: linear-gradient(
     135deg,
     #ffffff 0%,
     var(--colore-sfondo) 72%
   );
-  box-shadow: 0 0.5rem 1.5rem rgb(7 90 115 / 12%);
+  box-shadow: 0 0.5rem 1.5rem rgba(35, 76, 120, 0.12);
 }
 
 .meteo-card__decorazione {
@@ -337,7 +443,7 @@ h3 {
   right: -3rem;
   width: 15rem;
   height: 15rem;
-  border: 1.5rem solid rgb(74 181 213 / 18%);
+  border: 1.5rem solid rgba(35, 76, 120, 0.12);
   border-radius: 46% 54% 63% 37% / 43% 39% 61% 57%;
   transform: rotate(-18deg);
 }
@@ -348,7 +454,7 @@ h3 {
   left: -2rem;
   width: 12rem;
   height: 12rem;
-  border: 0.75rem solid rgb(7 90 115 / 12%);
+  border: 0.75rem solid rgba(35, 76, 120, 0.1);
   border-radius: 58% 42% 37% 63% / 56% 58% 42% 44%;
   content: "";
 }
@@ -361,7 +467,7 @@ h3 {
 
 .meteo-card__etichetta {
   margin: 0;
-  color: var(--colore-primario-scuro);
+  color: var(--colore-primario);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -386,8 +492,8 @@ h3 {
   margin: 0;
   padding: 0.85rem 1rem;
   border: 1px solid var(--colore-bordo);
-  border-radius: 0.75rem;
-  background: rgb(255 255 255 / 78%);
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.78);
 }
 
 .meteo-valori__etichetta {
@@ -398,7 +504,7 @@ h3 {
 
 .meteo-valori strong {
   display: block;
-  color: var(--colore-primario-scuro);
+  color: var(--colore-primario);
   font-size: 1.4rem;
 }
 
@@ -421,7 +527,7 @@ h3 {
 }
 
 .meteo-card__fonte a {
-  color: var(--colore-primario-scuro);
+  color: var(--colore-primario);
 }
 
 /* Da 600 px: menu in riga e due colonne per gli appuntamenti. */
@@ -486,5 +592,17 @@ h3 {
 
   .meteo-valori > p:not(.meteo-ora) {
     flex: 1 1 7.5rem;
+  }
+}
+
+/* Movimento ridotto per chi lo preferisce nelle impostazioni del dispositivo. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }

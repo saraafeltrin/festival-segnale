@@ -1,3 +1,9 @@
+const URL_EVENTI_CSV =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQEqdV8_sSzv6TRxEzs-3lladeqY9SMxiaqApCBk20dA4Zya4xIFoN5v8DdEDNJp4ZOF2nbvO_iHLSs/pub?gid=948179283&single=true&output=csv";
+
+const URL_SEDI_CSV =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQEqdV8_sSzv6TRxEzs-3lladeqY9SMxiaqApCBk20dA4Zya4xIFoN5v8DdEDNJp4ZOF2nbvO_iHLSs/pub?gid=1379537773&single=true&output=csv";
+
 const griglia = document.querySelector("#event-grid");
 
 function mostraMessaggio(testo) {
@@ -8,22 +14,43 @@ function mostraMessaggio(testo) {
   griglia.append(messaggio);
 }
 
+function leggiCsv(indirizzo) {
+  return new Promise((resolve, reject) => {
+    Papa.parse(indirizzo, {
+      download: true,
+      header: true,
+      dynamicTyping: false,
+      skipEmptyLines: true,
+
+      complete(risultato) {
+        if (risultato.errors.length > 0) {
+          reject(new Error("Il CSV contiene dati non leggibili."));
+          return;
+        }
+
+        resolve(risultato.data);
+      },
+
+      error(errore) {
+        reject(errore);
+      }
+    });
+  });
+}
+
 async function caricaProgramma() {
   try {
-    const [rispostaEventi, rispostaSedi] = await Promise.all([
-      fetch("dati/eventi.json"),
-      fetch("dati/sedi.json")
-    ]);
-
-    if (!rispostaEventi.ok || !rispostaSedi.ok) {
-      throw new Error("Impossibile leggere uno o più file JSON.");
+    if (typeof Papa === "undefined") {
+      throw new Error("La libreria Papa Parse non è stata caricata.");
     }
 
-    const eventi = await rispostaEventi.json();
-    const sedi = await rispostaSedi.json();
+    const [eventi, sedi] = await Promise.all([
+      leggiCsv(URL_EVENTI_CSV),
+      leggiCsv(URL_SEDI_CSV)
+    ]);
 
     if (!Array.isArray(eventi) || !Array.isArray(sedi)) {
-      throw new Error("I dati JSON non hanno il formato previsto.");
+      throw new Error("I dati CSV non hanno il formato previsto.");
     }
 
     if (eventi.length === 0) {
@@ -31,7 +58,10 @@ async function caricaProgramma() {
       return;
     }
 
-    const sediPerId = new Map(sedi.map((sede) => [sede.id, sede]));
+    const sediPerId = new Map(
+      sedi.map((sede) => [String(sede.id).trim(), sede])
+    );
+
     griglia.replaceChildren();
 
     eventi.forEach((evento) => {
@@ -64,7 +94,8 @@ async function caricaProgramma() {
       const etichetta = document.createElement("strong");
       etichetta.textContent = "Sede: ";
 
-      const sede = sediPerId.get(evento.sede_id);
+      const sede = sediPerId.get(String(evento.sede_id).trim());
+
       sedeTesto.append(
         etichetta,
         sede ? sede.nome : "Sede da definire"

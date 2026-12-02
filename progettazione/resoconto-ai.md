@@ -1,9 +1,5 @@
-```markdown
-## Sessione 1
-
-- Ho chiesto all’AI di adattare il sito per caricare eventi e sedi da file JSON e mostrare il meteo di Torino tramite API.
-- Ho usato il codice proposto per `programma.html`, `eventi.json`, `sedi.json`, `SCHEMA.md` e la sezione meteo in `info.html`.
-- Ho controllato i file e corretto eventuali problemi trovati durante le prove.
-- Ho verificato il sito con Live Preview, non aprendo i file con un doppio clic.
-- Problemi incontrati e soluzioni: avevo sbagliato a trascinare le nuove consegne e nella preview non vedevo più il programma quindi ho dovuto rifare da capo tutto.
-- Ho controllato la versione pubblicata: sembra visualizzarsi senza problemi.
+- Ho collegato il Programma ai CSV pubblicati delle schede `eventi` e `sedi`.
+- Ho collegato la sezione Notizie al CSV pubblicato della scheda `notizie`.
+- Ho verificato che la sezione Notizie si trovi nella Home prima del footer.
+- Ho controllato il caricamento dei dati con Live Preview e corretto gli eventuali errori.
+- Ho verificato la visualizzazione su schermo piccolo e su computer.
