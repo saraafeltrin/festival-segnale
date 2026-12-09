@@ -1,8 +1,5 @@
-const URL_EVENTI_CSV =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQEqdV8_sSzv6TRxEzs-3lladeqY9SMxiaqApCBk20dA4Zya4xIFoN5v8DdEDNJp4ZOF2nbvO_iHLSs/pub?gid=948179283&single=true&output=csv";
-
-const URL_SEDI_CSV =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQEqdV8_sSzv6TRxEzs-3lladeqY9SMxiaqApCBk20dA4Zya4xIFoN5v8DdEDNJp4ZOF2nbvO_iHLSs/pub?gid=1379537773&single=true&output=csv";
+const SUPABASE_URL = "INCOLLA_QUI_IL_PROJECT_URL";
+const SUPABASE_PUBLISHABLE_KEY = "INCOLLA_QUI_LA_PUBLISHABLE_KEY";
 
 const griglia = document.querySelector("#event-grid");
 
@@ -14,43 +11,50 @@ function mostraMessaggio(testo) {
   griglia.append(messaggio);
 }
 
-function leggiCsv(indirizzo) {
-  return new Promise((resolve, reject) => {
-    Papa.parse(indirizzo, {
-      download: true,
-      header: true,
-      dynamicTyping: false,
-      skipEmptyLines: true,
-
-      complete(risultato) {
-        if (risultato.errors.length > 0) {
-          reject(new Error("Il CSV contiene dati non leggibili."));
-          return;
-        }
-
-        resolve(risultato.data);
-      },
-
-      error(errore) {
-        reject(errore);
-      }
-    });
-  });
-}
-
 async function caricaProgramma() {
   try {
-    if (typeof Papa === "undefined") {
-      throw new Error("La libreria Papa Parse non è stata caricata.");
+    if (!window.supabase) {
+      throw new Error("La libreria Supabase non è stata caricata.");
     }
 
-    const [eventi, sedi] = await Promise.all([
-      leggiCsv(URL_EVENTI_CSV),
-      leggiCsv(URL_SEDI_CSV)
+    if (
+      SUPABASE_URL === "INCOLLA_QUI_IL_PROJECT_URL" ||
+      SUPABASE_PUBLISHABLE_KEY === "INCOLLA_QUI_LA_PUBLISHABLE_KEY"
+    ) {
+      throw new Error("Manca l'indirizzo o la publishable key di Supabase.");
+    }
+
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+
+    const [risultatoEventi, risultatoSedi] = await Promise.all([
+      client
+        .from("eventi")
+        .select("*")
+        .order("data")
+        .order("orario"),
+
+      client
+        .from("sedi")
+        .select("*")
+        .order("id")
     ]);
 
+    if (risultatoEventi.error) {
+      throw risultatoEventi.error;
+    }
+
+    if (risultatoSedi.error) {
+      throw risultatoSedi.error;
+    }
+
+    const eventi = risultatoEventi.data;
+    const sedi = risultatoSedi.data;
+
     if (!Array.isArray(eventi) || !Array.isArray(sedi)) {
-      throw new Error("I dati CSV non hanno il formato previsto.");
+      throw new Error("Supabase ha restituito dati in un formato inatteso.");
     }
 
     if (eventi.length === 0) {
@@ -59,7 +63,7 @@ async function caricaProgramma() {
     }
 
     const sediPerId = new Map(
-      sedi.map((sede) => [String(sede.id).trim(), sede])
+      sedi.map((sede) => [Number(sede.id), sede])
     );
 
     griglia.replaceChildren();
@@ -69,8 +73,8 @@ async function caricaProgramma() {
       scheda.className = "event-card";
 
       const immagine = document.createElement("img");
-      immagine.src = evento.immagine;
-      immagine.alt = evento.immagine_alt;
+      immagine.src = evento.immagine || "";
+      immagine.alt = evento.immagine_alt || "";
       immagine.width = 900;
       immagine.height = 600;
 
@@ -80,13 +84,13 @@ async function caricaProgramma() {
       const meta = document.createElement("p");
       meta.className = "event-meta";
       meta.textContent =
-        `${evento.data} · ${evento.orario} · ${evento.categoria}`;
+        `${evento.data || ""} · ${evento.orario || ""} · ${evento.categoria || ""}`;
 
       const titolo = document.createElement("h3");
-      titolo.textContent = evento.titolo;
+      titolo.textContent = evento.titolo || "Evento senza titolo";
 
       const descrizione = document.createElement("p");
-      descrizione.textContent = evento.descrizione;
+      descrizione.textContent = evento.descrizione || "";
 
       const sedeTesto = document.createElement("p");
       sedeTesto.className = "event-place";
@@ -94,8 +98,7 @@ async function caricaProgramma() {
       const etichetta = document.createElement("strong");
       etichetta.textContent = "Sede: ";
 
-      const sede = sediPerId.get(String(evento.sede_id).trim());
-
+      const sede = sediPerId.get(Number(evento.sede_id));
       sedeTesto.append(
         etichetta,
         sede ? sede.nome : "Sede da definire"
