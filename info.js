@@ -2,69 +2,87 @@ const SUPABASE_URL = "https://snfwdkrzqplwgwrjbjmy.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY =
   "sb_publishable_TvCsRLUQ69rfG6zRAUaRhg_2Fg5NHe9";
 
-const supabaseClient = supabase.createClient(
+const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY
 );
 
-document.addEventListener("DOMContentLoaded", caricaSedi);
+document.addEventListener("DOMContentLoaded", caricaSediEEventi);
 
-async function caricaSedi() {
+async function caricaSediEEventi() {
   const galleria = document.getElementById("galleria-sedi");
   const contenitoreSedi = document.getElementById("sedi-container");
 
   if (!galleria || !contenitoreSedi) {
-    console.error("Non trovo #galleria-sedi o #sedi-container in info.html.");
+    console.error("Manca #galleria-sedi o #sedi-container in info.html.");
     return;
   }
 
   mostraMessaggio(galleria, "Caricamento della galleria…");
   mostraMessaggio(contenitoreSedi, "Caricamento delle sedi…");
 
-  const { data: sedi, error } = await supabaseClient
-    .from("sedi")
-    .select(
-      "id,nome,indirizzo,luogo,immagine,immagine_alt,latitudine,longitudine"
-    )
-    .order("id", { ascending: true });
+  try {
+    const [risultatoSedi, risultatoEventi] = await Promise.all([
+      supabaseClient
+        .from("sedi")
+        .select(
+          "id,nome,indirizzo,luogo,immagine,immagine_alt,latitudine,longitudine"
+        )
+        .order("id", { ascending: true }),
 
-  if (error) {
-    console.error("Errore nel caricamento delle sedi:", error);
-    mostraMessaggio(galleria, "Non è stato possibile caricare la galleria.");
-    mostraMessaggio(contenitoreSedi, "Non è stato possibile caricare le sedi.");
-    return;
-  }
+      supabaseClient
+        .from("eventi")
+        .select("id,titolo,data,orario,sede_id")
+        .order("data", { ascending: true })
+        .order("orario", { ascending: true }),
+    ]);
 
-  if (!sedi || sedi.length === 0) {
-    mostraMessaggio(galleria, "Nessuna immagine disponibile.");
-    mostraMessaggio(contenitoreSedi, "Nessuna sede disponibile.");
-    return;
-  }
+    if (risultatoSedi.error) throw risultatoSedi.error;
+    if (risultatoEventi.error) throw risultatoEventi.error;
 
-  galleria.replaceChildren();
-  contenitoreSedi.replaceChildren();
+    const sedi = risultatoSedi.data || [];
+    const eventi = risultatoEventi.data || [];
 
-  sedi.forEach((sede) => {
-    galleria.appendChild(creaSlide(sede));
-    contenitoreSedi.appendChild(creaCardSede(sede));
-  });
+    if (sedi.length === 0) {
+      mostraMessaggio(galleria, "Nessuna sede disponibile.");
+      mostraMessaggio(contenitoreSedi, "Nessuna sede disponibile.");
+      return;
+    }
 
-  if (typeof window.avviaGalleriaSedi === "function") {
-    window.avviaGalleriaSedi();
-  } else {
-    console.error(
-      "window.avviaGalleriaSedi non è disponibile. Controlla galleria.js."
+    galleria.replaceChildren();
+    contenitoreSedi.replaceChildren();
+
+    sedi.forEach((sede) => {
+      const eventiDellaSede = eventi.filter(
+        (evento) => Number(evento.sede_id) === Number(sede.id)
+      );
+
+      galleria.appendChild(creaSlide(sede, eventiDellaSede));
+      contenitoreSedi.appendChild(creaCardSede(sede, eventiDellaSede));
+    });
+
+    if (typeof window.avviaGalleriaSedi === "function") {
+      window.avviaGalleriaSedi();
+    } else {
+      console.error(
+        "window.avviaGalleriaSedi non è disponibile. Controlla galleria.js."
+      );
+    }
+  } catch (errore) {
+    console.error("Errore nel caricamento di sedi o eventi:", errore);
+
+    mostraMessaggio(
+      galleria,
+      "Non è stato possibile caricare la galleria."
+    );
+    mostraMessaggio(
+      contenitoreSedi,
+      "Non è stato possibile caricare le sedi e gli eventi."
     );
   }
 }
 
-function mostraMessaggio(contenitore, testo) {
-  const messaggio = document.createElement("p");
-  messaggio.textContent = testo;
-  contenitore.replaceChildren(messaggio);
-}
-
-function creaSlide(sede) {
+function creaSlide(sede, eventi) {
   const slide = document.createElement("figure");
   slide.className = "swiper-slide";
 
@@ -84,15 +102,19 @@ function creaSlide(sede) {
   nome.textContent = sede.nome || "Sede";
   didascalia.appendChild(nome);
 
-  const indirizzo = document.createElement("span");
-  indirizzo.textContent = sede.indirizzo || sede.luogo || "";
-  didascalia.appendChild(indirizzo);
+  const dettagliSede = document.createElement("p");
+  dettagliSede.textContent = [sede.indirizzo, sede.luogo]
+    .filter(Boolean)
+    .join(" — ");
+  didascalia.appendChild(dettagliSede);
+
+  aggiungiEventi(didascalia, eventi);
 
   slide.appendChild(didascalia);
   return slide;
 }
 
-function creaCardSede(sede) {
+function creaCardSede(sede, eventi) {
   const card = document.createElement("article");
   card.className = "venue-card";
 
@@ -101,33 +123,91 @@ function creaCardSede(sede) {
   card.appendChild(titolo);
 
   if (sede.indirizzo) {
-    const indirizzo = document.createElement("p");
-    indirizzo.textContent = sede.indirizzo;
-    card.appendChild(indirizzo);
+    aggiungiParagrafo(card, sede.indirizzo);
   }
 
   if (sede.luogo) {
-    const luogo = document.createElement("p");
-    luogo.textContent = sede.luogo;
-    card.appendChild(luogo);
+    aggiungiParagrafo(card, sede.luogo);
   }
 
   const coordinate = ottieniCoordinate(sede);
-  const query = coordinate
+  const ricercaMappa = coordinate
     ? `${coordinate.latitudine},${coordinate.longitudine}`
     : sede.indirizzo;
 
-  if (query) {
-    const linkMappa = document.createElement("a");
-    linkMappa.href =
-      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
-    linkMappa.textContent = "Indicazioni";
-    linkMappa.target = "_blank";
-    linkMappa.rel = "noopener noreferrer";
-    card.appendChild(linkMappa);
+  if (ricercaMappa) {
+    const link = document.createElement("a");
+    link.href =
+      "https://www.google.com/maps/search/?api=1&query=" +
+      encodeURIComponent(ricercaMappa);
+    link.textContent = "Indicazioni";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    card.appendChild(link);
   }
 
+  aggiungiEventi(card, eventi);
   return card;
+}
+
+function aggiungiEventi(contenitore, eventi) {
+  const titoloEventi = document.createElement("h4");
+  titoloEventi.textContent = "Eventi ospitati";
+  contenitore.appendChild(titoloEventi);
+
+  if (!eventi || eventi.length === 0) {
+    aggiungiParagrafo(
+      contenitore,
+      "Nessun evento associato a questa sede."
+    );
+    return;
+  }
+
+  const listaEventi = document.createElement("ul");
+  listaEventi.className = "venue-events";
+
+  eventi.forEach((evento) => {
+    const elemento = document.createElement("li");
+
+    const nomeEvento = document.createElement("strong");
+    nomeEvento.textContent = evento.titolo || "Evento senza titolo";
+    elemento.appendChild(nomeEvento);
+
+    const dettagli = [formattaData(evento.data), evento.orario]
+      .filter(Boolean)
+      .join(" · ");
+
+    if (dettagli) {
+      const dataOrario = document.createElement("span");
+      dataOrario.textContent = ` — ${dettagli}`;
+      elemento.appendChild(dataOrario);
+    }
+
+    listaEventi.appendChild(elemento);
+  });
+
+  contenitore.appendChild(listaEventi);
+}
+
+function aggiungiParagrafo(contenitore, testo) {
+  const paragrafo = document.createElement("p");
+  paragrafo.textContent = testo;
+  contenitore.appendChild(paragrafo);
+}
+
+function mostraMessaggio(contenitore, testo) {
+  const messaggio = document.createElement("p");
+  messaggio.textContent = testo;
+  contenitore.replaceChildren(messaggio);
+}
+
+function formattaData(data) {
+  if (!data) return "";
+
+  const parti = String(data).split("-");
+  if (parti.length !== 3) return String(data);
+
+  return `${parti[2]}/${parti[1]}/${parti[0]}`;
 }
 
 function ottieniCoordinate(sede) {

@@ -17,25 +17,25 @@ window.avviaGalleriaSedi = function () {
     contenitore.swiper.destroy(true, true);
   }
 
-  new Swiper(contenitore, {
+  new window.Swiper(contenitore, {
     slidesPerView: 1,
     spaceBetween: 16,
     loop: false,
     keyboard: {
       enabled: true,
-      onlyInViewport: true
+      onlyInViewport: true,
     },
     a11y: {
       prevSlideMessage: "Fotografia precedente",
-      nextSlideMessage: "Fotografia successiva"
+      nextSlideMessage: "Fotografia successiva",
     },
     navigation: {
       nextEl: contenitore.querySelector(".swiper-button-next"),
-      prevEl: contenitore.querySelector(".swiper-button-prev")
+      prevEl: contenitore.querySelector(".swiper-button-prev"),
     },
     pagination: {
       el: contenitore.querySelector(".swiper-pagination"),
-      type: "fraction"
-    }
+      type: "fraction",
+    },
   });
 };
