@@ -6,11 +6,20 @@
   <title>Info e luoghi — Segnale</title>
 
   <link rel="preconnect" href="https://api.fontshare.com">
-  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap"
-        rel="stylesheet">
+  <link
+    href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap"
+    rel="stylesheet"
+  >
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.css">
+
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.css"
+  >
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  >
 </head>
 <body>
   <a class="skip-link" href="#contenuto">Vai al contenuto</a>
@@ -43,20 +52,30 @@
     <section class="content-section" aria-labelledby="titolo-galleria">
       <h2 id="titolo-galleria">Le sedi</h2>
 
-      <div class="swiper luoghi-swiper"
-           role="region"
-           aria-label="Galleria fotografica delle sedi">
+      <div
+        class="swiper luoghi-swiper"
+        role="region"
+        aria-label="Galleria fotografica delle sedi"
+      >
         <div class="swiper-wrapper" id="galleria-sedi">
           <p>Caricamento della galleria…</p>
         </div>
 
         <div class="gallery-controls">
-          <button class="swiper-button-prev" type="button"
-                  aria-label="Fotografia precedente"></button>
-          <span class="swiper-pagination"
-                aria-label="Posizione nella galleria"></span>
-          <button class="swiper-button-next" type="button"
-                  aria-label="Fotografia successiva"></button>
+          <button
+            class="swiper-button-prev"
+            type="button"
+            aria-label="Fotografia precedente"
+          ></button>
+          <span
+            class="swiper-pagination"
+            aria-label="Posizione nella galleria"
+          ></span>
+          <button
+            class="swiper-button-next"
+            type="button"
+            aria-label="Fotografia successiva"
+          ></button>
         </div>
       </div>
     </section>
@@ -71,17 +90,17 @@
     <section class="content-section" aria-labelledby="titolo-mappa">
       <h2 id="titolo-mappa">Mappa</h2>
 
-      <iframe
+      <div
         id="mappa-sedi"
-        title="Mappa delle sedi di riferimento per il festival Segnale a Torino"
-        src="https://umap.openstreetmap.fr/it/map/segnale-sedi-del-festival-immaginario_1479665?scaleControl=false&amp;miniMapControl=false&amp;scrollWheelZoom=false&amp;zoomControl=true&amp;editMode=disabled&amp;moreControl=true&amp;searchControl=null&amp;tilelayersControl=null&amp;embedControl=null&amp;datalayersControl=true&amp;onLoadPanel=none&amp;captionBar=false&amp;captionMenus=true#12/45.0465/7.6528"
-        loading="lazy">
-      </iframe>
+        role="region"
+        aria-label="Mappa delle sedi del festival"
+      ></div>
 
       <p>
-        <a href="https://umap.openstreetmap.fr/it/map/segnale-sedi-del-festival-immaginario_1479665?scaleControl=false&amp;miniMapControl=false&amp;scrollWheelZoom=true&amp;zoomControl=true&amp;editMode=disabled&amp;moreControl=true&amp;searchControl=null&amp;tilelayersControl=null&amp;embedControl=null&amp;datalayersControl=true&amp;onLoadPanel=none&amp;captionBar=false&amp;captionMenus=true#12/45.0465/7.6528">
-          Visualizza la mappa a schermo intero
-        </a>
+        Mappe ©
+        <a href="https://www.openstreetmap.org/copyright">
+          contributori OpenStreetMap
+        </a>.
       </p>
 
       <p class="reading-text teaching-note">
@@ -141,6 +160,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.js"></script>
   <script src="galleria.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="info.js"></script>
   <script src="meteo.js"></script>
 </body>

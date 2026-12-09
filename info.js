@@ -61,6 +61,8 @@ async function caricaSediEEventi() {
       contenitoreSedi.appendChild(creaCardSede(sede, eventiDellaSede));
     });
 
+    creaMappaSedi(sedi);
+
     if (typeof window.avviaGalleriaSedi === "function") {
       window.avviaGalleriaSedi();
     } else {
@@ -109,8 +111,8 @@ function creaSlide(sede, eventi) {
   didascalia.appendChild(dettagliSede);
 
   aggiungiEventi(didascalia, eventi);
-
   slide.appendChild(didascalia);
+
   return slide;
 }
 
@@ -187,6 +189,89 @@ function aggiungiEventi(contenitore, eventi) {
   });
 
   contenitore.appendChild(listaEventi);
+}
+
+function creaMappaSedi(sedi) {
+  const elementoMappa = document.getElementById("mappa-sedi");
+
+  if (!elementoMappa) {
+    console.error("Manca il contenitore #mappa-sedi in info.html.");
+    return;
+  }
+
+  if (typeof window.L === "undefined") {
+    console.error("La libreria Leaflet non è stata caricata.");
+    return;
+  }
+
+  const sediConCoordinate = sedi
+    .map((sede) => {
+      const coordinate = ottieniCoordinate(sede);
+
+      if (!coordinate) return null;
+
+      return {
+        sede,
+        latitudine: coordinate.latitudine,
+        longitudine: coordinate.longitudine,
+      };
+    })
+    .filter(Boolean);
+
+  if (sediConCoordinate.length === 0) {
+    mostraMessaggio(
+      elementoMappa,
+      "Non sono disponibili coordinate per mostrare le sedi sulla mappa."
+    );
+    return;
+  }
+
+  const mappa = window.L.map(elementoMappa);
+
+  window.L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      maxZoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }
+  ).addTo(mappa);
+
+  const punti = [];
+
+  sediConCoordinate.forEach(({ sede, latitudine, longitudine }) => {
+    const punto = [latitudine, longitudine];
+    punti.push(punto);
+
+    const indicatore = window.L.marker(punto).addTo(mappa);
+    indicatore.bindPopup(creaPopupSede(sede));
+  });
+
+  if (punti.length === 1) {
+    mappa.setView(punti[0], 15);
+  } else {
+    mappa.fitBounds(punti, { padding: [30, 30] });
+  }
+}
+
+function creaPopupSede(sede) {
+  const contenitore = document.createElement("div");
+
+  const nome = document.createElement("strong");
+  nome.textContent = sede.nome || "Sede";
+  contenitore.appendChild(nome);
+
+  const indirizzo = [sede.indirizzo, sede.luogo]
+    .filter(Boolean)
+    .join(" — ");
+
+  if (indirizzo) {
+    const testoIndirizzo = document.createElement("p");
+    testoIndirizzo.textContent = indirizzo;
+    contenitore.appendChild(testoIndirizzo);
+  }
+
+  return contenitore;
 }
 
 function aggiungiParagrafo(contenitore, testo) {
